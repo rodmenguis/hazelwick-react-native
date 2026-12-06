@@ -9,10 +9,10 @@ interface GlyphProps {
 }
 
 /** Bun glyph: a disc with a spiral on top. */
-export function BunGlyph({ size = 24, color = colors.primary, accent = colors.accent }: GlyphProps) {
+export function BunGlyph({ size = 24, color = colors.primary, accent = colors.accent, bleed = false, discFill = true }: GlyphProps & { bleed?: boolean; discFill?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Circle cx={12} cy={12} r={10} fill={accent} />
+      {discFill ? <Circle cx={12} cy={12} r={bleed ? 12 : 10} fill={accent} /> : null}
       <Path
         d="M12 12.2c0-.9.8-1.5 1.6-1.2.9.3 1.2 1.5.6 2.4-.8 1.2-2.7 1.3-3.9.3-1.4-1.2-1.4-3.5 0-4.9 1.7-1.7 4.6-1.5 6.1.5"
         stroke={color}

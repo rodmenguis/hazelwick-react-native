@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../../state/AppProvider';
 import { useLoad } from '../../state/useLoad';
@@ -19,7 +19,7 @@ const TABS: { key: string; label: string; icon: IconName; enabled: boolean }[] =
 function OwnerTabBar() {
   return (
     <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 8, paddingVertical: 6, flexGrow: 1, justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', paddingHorizontal: 4, paddingTop: 8, paddingBottom: 6 }}>
         {TABS.map((t) => {
           const active = t.key === 'numbers';
           const color = active ? colors.primary : colors.inkMuted;
@@ -30,18 +30,25 @@ function OwnerTabBar() {
               accessibilityState={{ selected: active, disabled: !t.enabled }}
               accessibilityLabel={t.enabled ? t.label : `${t.label}, skipped in demo`}
               disabled={!t.enabled}
-              style={{ minWidth: 76, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2, opacity: t.enabled ? 1 : 0.45, paddingHorizontal: 6 }}
+              style={{ flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'flex-start', paddingHorizontal: 2 }}
             >
               <Icon name={t.icon} size={22} color={color} />
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color }}>{t.label}</Text>
-              {!t.enabled ? <Text style={{ fontFamily: fonts.body, fontSize: 9, color: colors.inkMuted }}>Skipped in demo</Text> : null}
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 15, marginTop: 4, color }}>
+                {t.label}
+              </Text>
+              {!t.enabled ? <Text style={styles.skipped}>Skipped in demo</Text> : null}
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  // inkMuted (#6E5A4B) on white: 6.5:1, above the 4.5:1 WCAG AA floor.
+  skipped: { fontFamily: fonts.bodySemi, fontSize: 10, lineHeight: 13, marginTop: 3, textAlign: 'center', color: colors.inkMuted },
+});
 
 export default function OwnerNumbers() {
   const { repo, session, signOut } = useApp();
@@ -79,16 +86,16 @@ export default function OwnerNumbers() {
 
           <SectionTitle>Stamps</SectionTitle>
           <View style={{ flexDirection: 'row', gap: space.m }}>
-            <StatTile label="Today" value={data.stampsToday} />
-            <StatTile label="Last 7 days" value={data.stamps7d} />
-            <StatTile label="Last 30 days" value={data.stamps30d} />
+            <StatTile compact label="Today" value={data.stampsToday} />
+            <StatTile compact label="Last 7 days" value={data.stamps7d} />
+            <StatTile compact label="Last 30 days" value={data.stamps30d} />
           </View>
 
           <SectionTitle>Redeemed</SectionTitle>
           <View style={{ flexDirection: 'row', gap: space.m }}>
-            <StatTile label="Rewards" value={data.rewardsRedeemed} tone="highlight" />
-            <StatTile label="Birthday treats" value={data.birthdaysRedeemed} />
-            <StatTile label="Specials" value={data.specialsRedeemed} />
+            <StatTile compact label="Rewards" value={data.rewardsRedeemed} />
+            <StatTile compact label="Birthday treats" value={data.birthdaysRedeemed} />
+            <StatTile compact label="Specials" value={data.specialsRedeemed} />
           </View>
         </>
       ) : null}

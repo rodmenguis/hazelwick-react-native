@@ -10,10 +10,10 @@
     "backgroundColor": "#FFF8EE",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.example.hazelwickpantry"
+      "bundleIdentifier": "com.hazelwick.demo.rn"
     },
     "android": {
-      "package": "com.example.hazelwickpantry",
+      "package": "com.hazelwick.demo.rn",
       "adaptiveIcon": {
         "backgroundColor": "#8A3B12",
         "foregroundImage": "./assets/android-icon-foreground.png",

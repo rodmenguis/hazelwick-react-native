@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { friendlyMessage } from '../../domain/errors';
-import { formatMoment, formatRelative } from '../../domain/time';
+import { formatMoment, formatRelative, zoneAbbrev } from '../../domain/time';
 import type { ActivityItem, Code, Special } from '../../domain/types';
 import { useApp } from '../../state/AppProvider';
 import { useLoad } from '../../state/useLoad';
@@ -131,7 +131,7 @@ export default function CardScreen() {
                             {s.description}
                           </Text>
                           <Text style={[type.caption, { color: colors.primary }]}>
-                            {s.endsAt ? `Ends ${formatMoment(s.endsAt, now)}` : 'While it lasts'}
+                            {s.endsAt ? `Ends ${formatMoment(s.endsAt, now)} ${zoneAbbrev(new Date(s.endsAt))}` : 'While it lasts'}
                           </Text>
                           {claimed ? (
                             <Button label="View code" variant="secondary" onPress={() => viewCode(s)} />

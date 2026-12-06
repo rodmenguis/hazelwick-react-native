@@ -73,10 +73,11 @@ export default function RewardsScreen() {
       {data ? (
         <>
           <View style={{ flexDirection: 'row', gap: space.m }}>
-            <StatTile label="Stamps now" value={data.balance.currentStamps} />
-            <StatTile label="Total earned" value={data.balance.totalEarned} />
+            <StatTile compact label="Stamps now" value={data.balance.currentStamps} />
+            <StatTile compact label="Total earned" value={data.balance.totalEarned} />
+            <StatTile compact label="Available" value={data.balance.rewardsAvailable} tone={available > 0 ? 'highlight' : 'plain'} />
           </View>
-          <StatTile label="Rewards available" value={data.balance.rewardsAvailable} tone={available > 0 ? 'highlight' : 'plain'} caption={available > 0 ? data.settings.rewardName : undefined} />
+          {available > 0 ? <Text style={[type.caption, { textAlign: 'center', fontSize: 14 }]}>Ready: {data.settings.rewardName}</Text> : null}
 
           <View style={{ gap: space.m }}>
             <Button label="Redeem reward" icon="gift" disabled={available < 1} loading={busy === 'reward'} onPress={() => void run('reward')} />
@@ -85,7 +86,7 @@ export default function RewardsScreen() {
                 {remaining} more {remaining === 1 ? 'stamp' : 'stamps'} to unlock your treat.
               </Text>
             ) : null}
-            {data.birthday ? <Button label="Birthday treat" variant="secondary" loading={busy === 'birthday'} onPress={() => void run('birthday')} /> : null}
+            {data.birthday ? <Button label="Birthday treat" icon="cake" variant="secondary" loading={busy === 'birthday'} onPress={() => void run('birthday')} /> : null}
           </View>
 
           <View style={{ gap: space.m }}>
@@ -109,7 +110,11 @@ export default function RewardsScreen() {
                         {CODE_TYPE_LABEL[c.kind]}, {formatRelative(c.createdAt, now)}
                       </Text>
                     </View>
-                    {c.redeemedAt ? <Pill tone="sage" label="Used" icon="check" /> : null}
+                    {c.redeemedAt ? (
+                      <View style={{ alignSelf: 'center' }}>
+                        <Pill tone="sage" label="Used" icon="check" />
+                      </View>
+                    ) : null}
                     <SmallButton label="Show" tone={c.redeemedAt ? 'light' : 'primary'} onPress={() => setSheetCode(c)} />
                   </View>
                 ))}

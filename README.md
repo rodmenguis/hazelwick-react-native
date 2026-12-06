@@ -31,11 +31,21 @@ npm run export:web      # expo export --platform web, output in dist/
 
 No account, EAS build or native SDK is needed for any of the above.
 
+## Building Android on Windows (260 character path limit)
+
+Native builds run CMake and ninja under `android/app/.cxx/...` and `node_modules/...`, and the generated paths can pass the Windows 260 character limit (the build then fails with "Filename longer than 260 characters" or a missing ninja file). Fixes, any one is enough:
+
+1. Build from a short path: clone or copy the project to something like `C:n\hz` and run `npm install` and the build there.
+2. Move the CMake staging directory, in `android/app/build.gradle` inside `android { ... }`: `externalNativeBuild { cmake { buildStagingDirectory = file("C:/b/hz") } }` (the folder must be outside the project tree and short).
+3. Enable long paths: run once as administrator `reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 1 /f` and `git config --system core.longpaths true`, then restart the shell. Ninja itself can still hit the limit, so combine with 1 or 2.
+
+The `android/` folder is generated and git-ignored. After changing the package name, run `npx expo prebuild --platform android --clean` so it picks up `com.hazelwick.demo.rn`.
+
 ## Data layer
 
 Screens depend only on the `Repository` interface (`src/data/repository.ts`).
 
-- `LocalRepository` (default) holds the data in memory, saves it to AsyncStorage after every change, and loads it from the bundled `src/data/seed.json` on first launch. At load every timestamp moves by (now minus the seed anchor 2026-12-06T18:00Z) so specials stay live, and members flagged `birthdayThisMonth` get the current month (shop timezone, America/Chicago) in their date of birth.
+- `LocalRepository` (default) holds the data in memory, saves it to AsyncStorage after every change, and loads it from the bundled `src/data/seed.json` on first launch. At load every timestamp moves by (now minus the seed anchor 2026-12-06T18:00Z); special windows move by whole shop-local days so they keep their Chicago wall-clock times, and statuses and displayed times both use America/Chicago (times are labelled CST or CDT), and members flagged `birthdayThisMonth` get the current month (shop timezone, America/Chicago) in their date of birth.
 - `RemoteRepository` calls the endpoints in the API contract through a configurable base URL. It is only created when "Use server" is switched on in Demo settings, so by default no network call is ever made.
 - Business rules (stamps, rewards, claims, birthday treat, duplicate guard, undo window, redeeming, owner numbers) live in pure functions in `src/domain/rules.ts` and use the same error tokens and friendly texts as the spec.
 - Demo settings (Welcome and Rewards screens) hold the "Use server" switch, the server address and "Reset demo data", which restores the seed and signs you out.

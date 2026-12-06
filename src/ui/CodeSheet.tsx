@@ -44,7 +44,9 @@ export function CodeSheet({ code, onClose }: { code: Code | null; onClose: () =>
     <Sheet visible={!!code} onClose={onClose} title="Your code">
       {shown ? (
         <View style={{ alignItems: 'center', gap: 16 }}>
-          <Pill tone={shown.redeemedAt ? 'sage' : 'accent'} label={shown.redeemedAt ? 'Already used' : CODE_TYPE_LABEL[shown.kind]} icon={shown.redeemedAt ? 'check' : undefined} />
+          <View style={{ alignSelf: 'center' }}>
+            <Pill tone={shown.redeemedAt ? 'sage' : 'accent'} label={shown.redeemedAt ? 'Already used' : CODE_TYPE_LABEL[shown.kind]} icon={shown.redeemedAt ? 'check' : undefined} />
+          </View>
           <Text accessibilityLabel={`Code ${shown.code.split('').join(' ')}`} selectable style={[type.code, { textAlign: 'center' }]}>
             {shown.code}
           </Text>

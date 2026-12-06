@@ -2,8 +2,9 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { friendlyMessage } from '../../domain/errors';
-import { formatMoment } from '../../domain/time';
+import { formatMoment, zoneAbbrev } from '../../domain/time';
 import type { Code, SpecialStatus } from '../../domain/types';
 import { useApp } from '../../state/AppProvider';
 import { useLoad } from '../../state/useLoad';
@@ -26,6 +27,7 @@ export default function SpecialDetail() {
   const [sheetCode, setSheetCode] = useState<Code | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const insets = useSafeAreaInsets();
 
   const { data, error, loading } = useLoad(async () => {
     const special = await repo.getSpecial(id);
@@ -79,7 +81,7 @@ export default function SpecialDetail() {
       header={<TopBar title="Special" onBack={goBack} />}
       bottom={
         s ? (
-          <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.cream }}>
+          <View style={{ paddingTop: 16, paddingHorizontal: 16, paddingBottom: 16 + insets.bottom, gap: 8, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.cream }}>
             {reason ? <Text style={[type.caption, { textAlign: 'center' }]}>{reason}</Text> : null}
             {action}
           </View>
@@ -108,10 +110,11 @@ export default function SpecialDetail() {
               <Text style={type.bodyStrong}>While it lasts</Text>
             ) : (
               <>
-                {s.startsAt ? <Text style={type.bodyStrong}>Starts {formatMoment(s.startsAt, now)}</Text> : null}
-                {s.endsAt ? <Text style={type.bodyStrong}>Ends {formatMoment(s.endsAt, now)}</Text> : <Text style={type.bodyStrong}>While it lasts</Text>}
+                {s.startsAt ? <Text style={type.bodyStrong}>Starts {formatMoment(s.startsAt, now)} {zoneAbbrev(new Date(s.startsAt))}</Text> : null}
+                {s.endsAt ? <Text style={type.bodyStrong}>Ends {formatMoment(s.endsAt, now)} {zoneAbbrev(new Date(s.endsAt))}</Text> : <Text style={type.bodyStrong}>While it lasts</Text>}
               </>
             )}
+            <Text style={type.caption}>Times are shop time (Chicago).</Text>
           </Card>
         </>
       ) : null}

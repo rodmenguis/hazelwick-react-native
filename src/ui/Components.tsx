@@ -259,22 +259,27 @@ export function StatTile({
   tone = 'plain',
   hero,
   caption,
+  compact,
 }: {
   label: string;
   value: string | number;
   tone?: 'plain' | 'highlight';
   hero?: boolean;
   caption?: string;
+  compact?: boolean;
 }) {
   return (
     <View
       style={[
         styles.tile,
+        compact && { padding: space.m, minHeight: 92 },
         tone === 'highlight' && { backgroundColor: colors.accentSoft, borderColor: colors.accent },
         hero && { backgroundColor: colors.primary, borderColor: colors.primary, paddingVertical: space.xl },
       ]}
     >
-      <Text style={[type.caption, hero && { color: 'rgba(255,248,238,0.85)' }]}>{label}</Text>
+      <Text numberOfLines={compact ? 1 : undefined} adjustsFontSizeToFit={compact} minimumFontScale={0.8} style={[type.caption, hero && { color: 'rgba(255,248,238,0.85)' }]}>
+        {label}
+      </Text>
       <Text
         style={[
           type.display,

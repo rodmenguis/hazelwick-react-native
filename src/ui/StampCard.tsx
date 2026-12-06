@@ -30,7 +30,13 @@ function Slot({ filled, size, drop, delay }: { filled: boolean; size: number; dr
   }, [drop, anim, delay]);
 
   if (!filled) {
-    return <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: colors.line, backgroundColor: colors.surfaceAlt }} />;
+    return (
+      <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: colors.line, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <View style={{ opacity: 0.35 }}>
+          <BunGlyph size={Math.round(size * 0.9)} color={colors.line} discFill={false} />
+        </View>
+      </View>
+    );
   }
   return (
     <Animated.View
@@ -44,7 +50,7 @@ function Slot({ filled, size, drop, delay }: { filled: boolean; size: number; dr
         ],
       }}
     >
-      <BunGlyph size={size} />
+      <BunGlyph size={size} bleed />
     </Animated.View>
   );
 }

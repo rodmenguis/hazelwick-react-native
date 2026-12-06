@@ -20,8 +20,8 @@ export default function Welcome() {
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.hero}>
-        <View style={[styles.blob, { width: 280, height: 280, borderRadius: 140, top: -70, right: -90, backgroundColor: colors.accentSoft }]} />
-        <View style={[styles.blob, { width: 180, height: 180, borderRadius: 90, bottom: -30, left: -60, backgroundColor: colors.surfaceAlt }]} />
+        <View style={[styles.blob, { height: '82%', top: '9%', right: '5%', backgroundColor: colors.accentSoft }]} />
+        <View style={[styles.blob, { height: '54%', bottom: '8%', left: '6%', backgroundColor: colors.surfaceAlt }]} />
         <View style={styles.bunDisc}>
           <BunGlyph size={116} />
         </View>
@@ -63,8 +63,8 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  hero: { flex: 1, minHeight: 190, maxHeight: 330, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  blob: { position: 'absolute' },
+  hero: { flex: 1, minHeight: 208, maxHeight: 330, alignItems: 'center', justifyContent: 'center', paddingVertical: 16 },
+  blob: { position: 'absolute', aspectRatio: 1, borderRadius: 999 },
   bunDisc: {
     width: 176,
     height: 176,

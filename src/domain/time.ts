@@ -59,6 +59,29 @@ export function startOfZonedDay(date: Date, tz: string = SHOP_TZ): Date {
   return new Date(result);
 }
 
+/** Whole calendar days between the local dates of two instants in tz (later minus earlier). */
+export function zonedDayDiff(later: Date, earlier: Date, tz: string = SHOP_TZ): number {
+  const a = zonedParts(later, tz);
+  const b = zonedParts(earlier, tz);
+  return Math.round((Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(b.year, b.month - 1, b.day)) / 86400000);
+}
+
+/** Move an instant by whole local days in tz, keeping the same wall-clock time (DST safe). */
+export function shiftZonedDays(date: Date, days: number, tz: string = SHOP_TZ): Date {
+  const p = zonedParts(date, tz);
+  const subMinute = date.getTime() - Math.floor(date.getTime() / 60000) * 60000;
+  const guessUtc = Date.UTC(p.year, p.month - 1, p.day + days, p.hour, p.minute, 0);
+  let result = guessUtc - offsetMs(new Date(guessUtc), tz);
+  result = guessUtc - offsetMs(new Date(result), tz);
+  return new Date(result + subMinute);
+}
+
+/** Short zone name for display, e.g. "CST" or "CDT". */
+export function zoneAbbrev(date: Date, tz: string = SHOP_TZ): string {
+  const part = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).formatToParts(date).find((x) => x.type === 'timeZoneName');
+  return part ? part.value : tz;
+}
+
 function pad2(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }

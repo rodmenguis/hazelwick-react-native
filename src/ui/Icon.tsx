@@ -20,7 +20,8 @@ export type IconName =
   | 'search'
   | 'user'
   | 'store'
-  | 'crown';
+  | 'crown'
+  | 'cake';
 
 export function Icon({ name, size = 24, color = colors.ink, strokeWidth = 1.9 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
   return (
@@ -126,6 +127,14 @@ function draw(name: IconName, color: string) {
           <Path d="M4 9l1.5-5h13L20 9" />
           <Path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9" />
           <Path d="M5 12v8.5h14V12" />
+        </>
+      );
+    case 'cake':
+      return (
+        <>
+          <Rect x={4} y={11} width={16} height={9} rx={2.5} />
+          <Path d="M4 15.5c2 1.6 4 1.6 6 0s4-1.6 6 0 3 1 4 0" />
+          <Path d="M12 11V8M12 5.2c.9.9.9 1.8 0 2.6-.9-.8-.9-1.7 0-2.6z" />
         </>
       );
     case 'crown':

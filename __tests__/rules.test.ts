@@ -1,7 +1,7 @@
 import seedJson from '../src/data/seed.json';
 import { LocalRepository, type KeyValueStore } from '../src/data/localRepository';
 import { isAppError } from '../src/domain/errors';
-import { formatMemberCode, formatRelative, startOfZonedDay, zonedParts } from '../src/domain/time';
+import { formatMemberCode, formatMoment, formatRelative, shiftZonedDays, startOfZonedDay, zonedDayDiff, zonedParts, zoneAbbrev } from '../src/domain/time';
 import { normalizeOneTimeCode, specialStatus } from '../src/domain/rules';
 import { prepareSeed } from '../src/domain/seed';
 import type { Database } from '../src/domain/types';
@@ -43,12 +43,12 @@ async function expectToken(p: Promise<unknown>, token: string) {
 }
 
 describe('seed preparation', () => {
-  it('moves every timestamp by now minus the anchor', () => {
+  it('moves timestamps by now minus the anchor and special windows by whole shop days', () => {
     const delta = START.getTime() - new Date(seed.meta.anchor).getTime();
     const db = prepareSeed(seed, START);
     const spc1 = db.specials.find((s) => s.id === 'spc_001')!;
     const src1 = seed.specials.find((s) => s.id === 'spc_001')!;
-    expect(new Date(spc1.endsAt!).getTime() - new Date(src1.endsAt!).getTime()).toBe(delta);
+    expect(new Date(spc1.endsAt!).getTime() - new Date(src1.endsAt!).getTime()).toBe(4 * 86400000);
     expect(db.stampEvents).toHaveLength(seed.stampEvents.length);
     const last = db.stampEvents.find((e) => e.id === 'evt_142')!;
     const lastSrc = seed.stampEvents.find((e) => e.id === 'evt_142')!;
@@ -292,5 +292,42 @@ describe('owner numbers and persistence', () => {
     expect((await repo.startSession({ role: 'staff' })).staff?.id).toBe('stf_002');
     expect((await repo.startSession({ role: 'owner' })).staff?.id).toBe('stf_001');
     await expectToken(repo.startSession({ role: 'staff', staffId: 'stf_004' }), 'FORBIDDEN');
+  });
+});
+
+describe('special windows and the shop clock', () => {
+  const cookie = (db: Database) => db.specials.find((x) => x.id === 'spc_003')!;
+
+  it('keeps Chicago wall-clock times when the seed is shifted, at any moment of the day', () => {
+    // 1 AM, 9 AM and 11:59 PM Chicago on Dec 12 (CST, UTC-6), plus a summer date (CDT).
+    for (const iso of ['2026-12-12T07:00:00.000Z', '2026-12-12T15:00:00.000Z', '2026-12-13T05:59:00.000Z', '2027-07-04T17:13:00.000Z']) {
+      const now = new Date(iso);
+      const s = cookie(prepareSeed(seed, now));
+      const start = zonedParts(new Date(s.startsAt!));
+      const end = zonedParts(new Date(s.endsAt!));
+      expect([start.hour, start.minute]).toEqual([12, 0]); // seed 18:00Z is noon CST
+      expect([end.hour, end.minute]).toEqual([0, 0]); // seed 06:00Z is midnight CST
+      expect(specialStatus(s, now)).toBe('active');
+    }
+  });
+
+  it('shows the end time on the same clock and zone the status uses', () => {
+    const now = new Date('2026-12-12T15:00:00.000Z'); // 9:00 AM Chicago
+    const s = cookie(prepareSeed(seed, now));
+    expect(formatMoment(s.endsAt!, now)).toBe('Tomorrow, 12:00 AM');
+    expect(new Date(s.endsAt!).getTime()).toBeGreaterThan(now.getTime());
+    expect(specialStatus(s, new Date(s.endsAt!))).toBe('ended');
+    expect(specialStatus(s, new Date(new Date(s.endsAt!).getTime() - 60000))).toBe('active');
+  });
+
+  it('helpers: whole-day diff, wall-clock shift across DST, zone label', () => {
+    expect(zonedDayDiff(new Date('2026-12-10T20:00:00.000Z'), new Date('2026-12-06T18:00:00.000Z'))).toBe(4);
+    // 1 AM Chicago the next day is still one day later even though UTC dates differ.
+    expect(zonedDayDiff(new Date('2026-12-07T07:00:00.000Z'), new Date('2026-12-06T18:00:00.000Z'))).toBe(1);
+    // Noon CST on Mar 13 2027 + 1 day is noon CDT on Mar 14 (after the spring forward).
+    const moved = shiftZonedDays(new Date('2027-03-13T18:00:00.000Z'), 1);
+    expect(moved.toISOString()).toBe('2027-03-14T17:00:00.000Z');
+    expect(zoneAbbrev(new Date('2026-12-12T15:00:00.000Z'))).toBe('CST');
+    expect(zoneAbbrev(new Date('2027-07-04T17:00:00.000Z'))).toBe('CDT');
   });
 });

@@ -1,9 +1,19 @@
 import type { Database } from './types';
-import { SHOP_TZ, daysInMonth, zonedParts } from './time';
+import { SHOP_TZ, daysInMonth, shiftZonedDays, zonedDayDiff, zonedParts } from './time';
 
 function shiftIso(iso: string | null, deltaMs: number): string | null {
   if (iso === null) return null;
   return new Date(new Date(iso).getTime() + deltaMs).toISOString();
+}
+
+/**
+ * Special windows move by whole shop-local days, keeping their wall-clock times (a 3 PM
+ * special still opens at 3 PM Chicago time). A raw millisecond shift would leave them at an
+ * arbitrary minute, which showed as an end time that disagreed with the device clock.
+ */
+function shiftWallClock(iso: string | null, days: number, tz: string): string | null {
+  if (iso === null) return null;
+  return shiftZonedDays(new Date(iso), days, tz).toISOString();
 }
 
 /** Replace the month of a YYYY-MM-DD date of birth, clamping the day to the month length. */
@@ -20,7 +30,9 @@ export function withBirthMonth(dateOfBirth: string, month: number): string {
  */
 export function prepareSeed(seed: Database, now: Date): Database {
   const delta = now.getTime() - new Date(seed.meta.anchor).getTime();
-  const month = zonedParts(now, seed.meta.timezone || SHOP_TZ).month;
+  const tz = seed.meta.timezone || SHOP_TZ;
+  const month = zonedParts(now, tz).month;
+  const days = zonedDayDiff(now, new Date(seed.meta.anchor), tz);
   const clone: Database = JSON.parse(JSON.stringify(seed));
   clone.meta.anchor = now.toISOString();
 
@@ -35,8 +47,8 @@ export function prepareSeed(seed: Database, now: Date): Database {
   }
   for (const s of clone.specials) {
     s.createdAt = shiftIso(s.createdAt, delta) as string;
-    s.startsAt = shiftIso(s.startsAt, delta);
-    s.endsAt = shiftIso(s.endsAt, delta);
+    s.startsAt = shiftWallClock(s.startsAt, days, tz);
+    s.endsAt = shiftWallClock(s.endsAt, days, tz);
   }
   for (const c of clone.codes) {
     c.createdAt = shiftIso(c.createdAt, delta) as string;

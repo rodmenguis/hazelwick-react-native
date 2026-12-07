@@ -1,4 +1,4 @@
-# Hazelwick Pantry Rewards (React Native, Expo)
+﻿# Hazelwick Pantry Rewards (React Native, Expo)
 
 A stamp-card loyalty app for a small cafe. Customers hold a digital stamp card and a member code. Staff at the till credit stamps and redeem one-time codes. The owner sees the numbers. The whole app runs offline from a bundled copy of the demo data.
 
@@ -33,11 +33,17 @@ No account, EAS build or native SDK is needed for any of the above.
 
 ## Building Android on Windows (260 character path limit)
 
-Native builds run CMake and ninja under `android/app/.cxx/...` and `node_modules/...`, and the generated paths can pass the Windows 260 character limit (the build then fails with "Filename longer than 260 characters" or a missing ninja file). Fixes, any one is enough:
+Native builds run CMake and ninja under `android/app/.cxx/...` and `node_modules/...`, and the generated paths can pass the Windows 260 character limit (the build then fails with "Filename longer than 260 characters" or a missing ninja file). The CMake 3.22.1 that the Android Gradle plugin bundles has a ninja that fails on long paths even with Windows LongPathsEnabled=1.
 
-1. Build from a short path: clone or copy the project to something like `C:n\hz` and run `npm install` and the build there.
-2. Move the CMake staging directory, in `android/app/build.gradle` inside `android { ... }`: `externalNativeBuild { cmake { buildStagingDirectory = file("C:/b/hz") } }` (the folder must be outside the project tree and short).
-3. Enable long paths: run once as administrator `reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 1 /f` and `git config --system core.longpaths true`, then restart the shell. Ninja itself can still hit the limit, so combine with 1 or 2.
+This project handles that with a local Expo config plugin, `plugins/withCmakeVersion.js` (registered in `app.json`). On every `npx expo prebuild` it adds `externalNativeBuild { cmake { version "3.31.6" } }` to the `android` block of the generated `android/app/build.gradle` (idempotent). Install CMake 3.31.6 once through the Android SDK Manager (`sdkmanager "cmake;3.31.6"`).
+
+Recommended Windows flow:
+
+1. Build from a short path such as `D:\b3` (copy the project without `node_modules`, `android`, `dist` and `.git`), then run `npm ci`.
+2. `npx expo prebuild --platform android --clean --no-install`
+3. `android\gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon`
+
+Optional extras: set `buildStagingDirectory = file("C:/b/hz")` inside `externalNativeBuild { cmake { ... } }` to move the CMake staging folder to a short path, and enable long paths once as administrator with `reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 1 /f` plus `git config --system core.longpaths true`.
 
 The `android/` folder is generated and git-ignored. After changing the package name, run `npx expo prebuild --platform android --clean` so it picks up `com.hazelwick.demo.rn`.
 
